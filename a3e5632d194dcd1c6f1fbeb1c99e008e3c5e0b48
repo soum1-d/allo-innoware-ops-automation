@@ -1,0 +1,1 @@
+Phase 3 Complete: Added 05_whatsapp_webhook.gs (doPost endpoint, WEBHOOK_SECRET auth, messageId deduplication, optional OpenAI update validator with deterministic fallback, and 1-click Test 3 menu simulator). Rebuilt ES2019 bundle AlloOpsSystem.gs and verified 13/13 Node tests pass (VERDICT: PASS).
