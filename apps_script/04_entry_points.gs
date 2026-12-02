@@ -12,6 +12,7 @@ function onOpen() {
       .addItem('1. Refresh Statuses & Views', 'refreshAllViews')
       .addItem('2. Generate Missing Active Cycles', 'runGenerateMissingCycles')
       .addItem('3. Test 3: Simulate Daily WhatsApp Webhook', 'simulateDailyWhatsAppWebhook')
+      .addItem('4. Test 4: Simulate Same-Day Manager Alert', 'simulateSameDayManagerAlert')
       .addSeparator()
       .addItem('Setup: Install Automatic Triggers', 'installTriggers')
       .addToUi();
@@ -24,7 +25,7 @@ function onOpen() {
 function installTriggers() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const triggers = ScriptApp.getProjectTriggers();
-  const managedFns = new Set(['handleSheetEdit', 'runDailyCycleSync']);
+  const managedFns = new Set(['handleSheetEdit', 'runDailyCycleSync', 'runSlaMonitor']);
 
   for (const trig of triggers) {
     if (managedFns.has(trig.getHandlerFunction())) {
@@ -44,13 +45,18 @@ function installTriggers() {
       .inTimezone('Asia/Kolkata')
       .create();
 
+  ScriptApp.newTrigger('runSlaMonitor')
+      .timeBased()
+      .everyMinutes(30)
+      .create();
+
   appendRunLog(ss, {
     triggerSource: 'MANUAL_MENU',
     actionType: 'INSTALL_TRIGGERS',
     status: 'SUCCESS',
-    details: 'Installed handleSheetEdit (onEdit) and runDailyCycleSync (09:00 IST).',
+    details: 'Installed handleSheetEdit (onEdit), runDailyCycleSync (09:00 IST), and runSlaMonitor (30m).',
   });
-  ss.toast('Triggers installed: handleSheetEdit & daily 09:00 IST sync.', 'Allo Ops', 5);
+  ss.toast('Triggers installed: onEdit, 09:00 IST sync, and 30m SLA monitor.', 'Allo Ops', 5);
 }
 
 /**
