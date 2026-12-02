@@ -12,6 +12,18 @@ const STATUS_PRIORITY = {
 };
 
 /**
+ * Returns sort priority for a cycle status without ES2020 nullish coalescing
+ * so Google Apps Script's ES2019 parser compiles cleanly.
+ * @param {string} status
+ * @return {number}
+ */
+function statusPriority(status) {
+  return Object.prototype.hasOwnProperty.call(STATUS_PRIORITY, status)
+    ? STATUS_PRIORITY[status]
+    : 9;
+}
+
+/**
  * Recomputes Cycle_Status for all non-terminal cycles based on todayYmd.
  * Leaves COMPLETED and SKIPPED rows untouched.
  * @param {!Array<!Object>} cycles
@@ -57,8 +69,8 @@ function buildEmployeeActionHubRows(cycles, tasksById, existingDrafts) {
       .filter((c) => c.cycleStatus !== 'COMPLETED' && c.cycleStatus !== 'SKIPPED')
       .slice()
       .sort((a, b) => {
-        const pDiff = (STATUS_PRIORITY[a.cycleStatus] ?? 9) -
-            (STATUS_PRIORITY[b.cycleStatus] ?? 9);
+        const pDiff = statusPriority(a.cycleStatus) -
+            statusPriority(b.cycleStatus);
         if (pDiff !== 0) {
           return pDiff;
         }
@@ -112,8 +124,8 @@ function buildManagerQueueRows(cycles) {
         c.managerAckStatus !== 'NOT_REQUIRED')
       .slice()
       .sort((a, b) => {
-        const pDiff = (STATUS_PRIORITY[a.cycleStatus] ?? 9) -
-            (STATUS_PRIORITY[b.cycleStatus] ?? 9);
+        const pDiff = statusPriority(a.cycleStatus) -
+            statusPriority(b.cycleStatus);
         if (pDiff !== 0) {
           return pDiff;
         }

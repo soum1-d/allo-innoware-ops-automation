@@ -396,6 +396,7 @@ test('Apps Script bundle compiles cleanly in a single V8 global scope with zero 
   assert.equal(fs.existsSync(distPath), true);
   const distCode = fs.readFileSync(distPath, 'utf8');
   assert.equal(/\bvar\s+/.test(distCode), false);
+  assert.equal(/\?\?|\?\.|\.\s*replaceAll\s*\(/.test(distCode), false);
   const bundleCtx = vm.createContext({ console, Date, Math, RegExp, Set, Map, Array, Object, String, Number, Boolean, JSON });
   vm.runInContext(distCode, bundleCtx, { filename: distPath });
   assert.equal(typeof bundleCtx.handleSheetEdit, 'function');
