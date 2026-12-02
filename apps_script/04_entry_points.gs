@@ -11,6 +11,7 @@ function onOpen() {
       .createMenu('Allo Ops System')
       .addItem('1. Refresh Statuses & Views', 'refreshAllViews')
       .addItem('2. Generate Missing Active Cycles', 'runGenerateMissingCycles')
+      .addItem('3. Test 3: Simulate Daily WhatsApp Webhook', 'simulateDailyWhatsAppWebhook')
       .addSeparator()
       .addItem('Setup: Install Automatic Triggers', 'installTriggers')
       .addToUi();
