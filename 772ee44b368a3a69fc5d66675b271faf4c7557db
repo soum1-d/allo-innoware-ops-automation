@@ -1,0 +1,1 @@
+Phase 4 Complete: Added 06_sla_alerts_ack.gs (business-hour SLA math, same-day grouped manager HTML alert emails with Manager_Alert_Sent_At idempotency, token-verified doGet 1-click Ack endpoint showing subsequent task resolution, 30m runSlaMonitor trigger, and Test 4 menu simulator). Verified 16/16 Node tests pass (VERDICT: PASS).
