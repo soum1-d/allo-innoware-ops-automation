@@ -10,6 +10,7 @@ const SHEET_NAMES = {
   CYCLE_LOG: 'Cycle_Tracker_&_Log',
   CONFIG: 'Config_&_SLA',
   RUN_LOG: 'Automation_Run_Log',
+  TEST_REPORT: 'Test_Verification_Report',
 };
 
 const HUB_DATA_START_ROW = 6;

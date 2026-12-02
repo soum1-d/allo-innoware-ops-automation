@@ -14,7 +14,9 @@ function onOpen() {
       .addItem('3. Test 3: Simulate Daily WhatsApp Webhook', 'simulateDailyWhatsAppWebhook')
       .addItem('4. Test 4: Simulate Same-Day Manager Alert', 'simulateSameDayManagerAlert')
       .addItem('5. Test 6: Simulate Leadership Escalation', 'simulateLeadershipEscalation')
+      .addItem('6. Run Full Tests 1–8 Verification Suite', 'runAllAssignmentTests')
       .addSeparator()
+      .addItem('7. Reset Demo Baseline (Clean Slate)', 'resetDemoBaseline')
       .addItem('Setup: Install Automatic Triggers', 'installTriggers')
       .addToUi();
 }
