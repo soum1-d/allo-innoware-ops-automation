@@ -1,0 +1,18 @@
+{
+  "spreadsheetId": "1ISAtsTg6yZR8Q4yTLeY4dW-gatb1KYvsrDto91bkntc",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1ISAtsTg6yZR8Q4yTLeY4dW-gatb1KYvsrDto91bkntc/edit",
+  "title": "Allo Innoware — Recurring Ops & Escalation System",
+  "timezone": "Asia/Kolkata",
+  "locale": "en_US",
+  "workingDays": ["MON", "TUE", "WED", "THU", "FRI"],
+  "testInbox": "soumendudas757@gmail.com",
+  "sheetIds": {
+    "Employee_Action_Hub": 0,
+    "Manager_Dashboard": 247961467,
+    "Task_Master": 149791695,
+    "Cycle_Tracker_&_Log": 27249699,
+    "Config_&_SLA": 34521350,
+    "Automation_Run_Log": 1934465197,
+    "README_&_SLA_Design": 1897280621
+  }
+}

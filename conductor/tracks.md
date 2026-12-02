@@ -1,0 +1,10 @@
+# Project Tracks Registry
+
+| Track ID | Phase | Title | Status | Path |
+| :--- | :--- | :--- | :--- | :--- |
+| `phase1_schema` | Phase 1 | Data Architecture & Live Google Sheet Schema | `[x]` Complete | [phase1_schema](./tracks/phase1_schema/plan.md) |
+| `phase2_recurrence` | Phase 2 | Recurrence Engine & Single-Point Completion (`onEdit`) | `[ ]` Planned | — |
+| `phase3_daily_whatsapp` | Phase 3 | Daily Task / WhatsApp Tracking & `doPost` Webhook | `[ ]` Planned | — |
+| `phase4_alerts_ack` | Phase 4 | SLA Timing, Same-Day Manager Alerts & Acknowledgement | `[ ]` Planned | — |
+| `phase5_escalation_idempotency` | Phase 5 | Leadership Escalation & Idempotency Guardrails | `[ ]` Planned | — |
+| `phase6_tests_polish` | Phase 6 | Tests 1–8 Automation Runner & Recruiter Brief | `[ ]` Planned | — |
