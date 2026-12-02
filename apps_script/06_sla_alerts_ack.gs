@@ -398,7 +398,7 @@ function doGet(e) {
 
 /**
  * Periodic SLA monitor triggered every 30 minutes (or manually): recomputes
- * statuses and dispatches same-day manager alerts for newly breached tasks.
+ * statuses, dispatches same-day manager alerts, and checks leadership escalation.
  */
 function runSlaMonitor() {
   const lock = LockService.getScriptLock();
@@ -408,6 +408,7 @@ function runSlaMonitor() {
     const state = loadWorkbookState(ss);
     const { todayYmd, nowTs } = getNowParts(state.config.timezone);
     const recomputed = recomputeCycleStatuses(state.cycles, todayYmd);
+
     const alertPlan = prepareManagerAlerts(
         recomputed,
         state.tasksById,
@@ -415,19 +416,37 @@ function runSlaMonitor() {
         state.config,
         ss.getUrl(),
     );
-    const emailsSent = dispatchEmailBatches(alertPlan.emailBatches, state.config);
-    persistCyclesAndSyncViews(ss, alertPlan.updatedCycles, state.tasksById);
+    const alertsSent = dispatchEmailBatches(alertPlan.emailBatches, state.config);
+
+    const escPlan = prepareLeadershipEscalations(
+        alertPlan.updatedCycles,
+        state.tasksById,
+        nowTs,
+        state.config,
+        ss.getUrl(),
+    );
+    const escalationsSent = dispatchEmailBatches(escPlan.emailBatches, state.config);
+
+    const totalDuplicatesBlocked = alertPlan.duplicatesBlocked + escPlan.duplicatesBlocked;
+    persistCyclesAndSyncViews(ss, escPlan.updatedCycles, state.tasksById);
 
     appendRunLog(ss, {
       timestamp: nowTs,
       triggerSource: 'TIME_TRIGGER',
-      actionType: 'SLA_MONITOR_MANAGER_ALERTS',
-      alertsSent: emailsSent,
-      duplicatesBlocked: alertPlan.duplicatesBlocked,
+      actionType: 'SLA_AND_ESCALATION_MONITOR',
+      alertsSent,
+      escalationsSent,
+      duplicatesBlocked: totalDuplicatesBlocked,
       status: 'SUCCESS',
-      details: `Alerted cycles: ${alertPlan.alertedCycles.length}, Emails sent: ${emailsSent}, DryRun: ${state.config.testModeDryRun}.`,
+      details: `Alerts: ${alertPlan.alertedCycles.length} (${alertsSent} email), Escalations: ${escPlan.escalatedCycles.length} (${escalationsSent} email), Blocked: ${totalDuplicatesBlocked}.`,
     });
-    return { alerted: alertPlan.alertedCycles.length, emailsSent, duplicatesBlocked: alertPlan.duplicatesBlocked };
+    return {
+      alerted: alertPlan.alertedCycles.length,
+      alertsSent,
+      escalated: escPlan.escalatedCycles.length,
+      escalationsSent,
+      duplicatesBlocked: totalDuplicatesBlocked,
+    };
   } finally {
     lock.releaseLock();
   }

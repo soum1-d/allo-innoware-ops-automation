@@ -13,6 +13,7 @@ function onOpen() {
       .addItem('2. Generate Missing Active Cycles', 'runGenerateMissingCycles')
       .addItem('3. Test 3: Simulate Daily WhatsApp Webhook', 'simulateDailyWhatsAppWebhook')
       .addItem('4. Test 4: Simulate Same-Day Manager Alert', 'simulateSameDayManagerAlert')
+      .addItem('5. Test 6: Simulate Leadership Escalation', 'simulateLeadershipEscalation')
       .addSeparator()
       .addItem('Setup: Install Automatic Triggers', 'installTriggers')
       .addToUi();
