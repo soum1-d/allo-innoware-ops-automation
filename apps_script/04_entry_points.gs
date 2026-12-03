@@ -18,7 +18,27 @@ function onOpen() {
       .addSeparator()
       .addItem('7. Reset Demo Baseline (Clean Slate)', 'resetDemoBaseline')
       .addItem('Setup: Install Automatic Triggers', 'installTriggers')
+      .addItem('Setup: Pause Background SLA Monitor', 'pauseBackgroundSlaMonitor')
       .addToUi();
+}
+
+/**
+ * Deletes installed project triggers matching any handler name in handlerNames.
+ * @param {!Array<string>} handlerNames
+ * @return {number}
+ */
+function removeManagedTriggersByName(handlerNames) {
+  const targetSet = new Set(handlerNames);
+  const triggers = ScriptApp.getProjectTriggers();
+  let removed = 0;
+
+  for (const trig of triggers) {
+    if (targetSet.has(trig.getHandlerFunction())) {
+      ScriptApp.deleteTrigger(trig);
+      removed += 1;
+    }
+  }
+  return removed;
 }
 
 /**
@@ -27,14 +47,7 @@ function onOpen() {
  */
 function installTriggers() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const triggers = ScriptApp.getProjectTriggers();
-  const managedFns = new Set(['handleSheetEdit', 'runDailyCycleSync', 'runSlaMonitor']);
-
-  for (const trig of triggers) {
-    if (managedFns.has(trig.getHandlerFunction())) {
-      ScriptApp.deleteTrigger(trig);
-    }
-  }
+  removeManagedTriggersByName(['handleSheetEdit', 'runDailyCycleSync', 'runSlaMonitor']);
 
   ScriptApp.newTrigger('handleSheetEdit')
       .forSpreadsheet(ss)
@@ -60,6 +73,26 @@ function installTriggers() {
     details: 'Installed handleSheetEdit (onEdit), runDailyCycleSync (09:00 IST), and runSlaMonitor (30m).',
   });
   ss.toast('Triggers installed: onEdit, 09:00 IST sync, and 30m SLA monitor.', 'Allo Ops', 5);
+}
+
+/**
+ * Stops timed background alert/sync triggers while keeping handleSheetEdit
+ * (onEdit) active so manual Sheet testing continues to work without spam.
+ */
+function pauseBackgroundSlaMonitor() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const removed = removeManagedTriggersByName(['runSlaMonitor', 'runDailyCycleSync']);
+  appendRunLog(ss, {
+    triggerSource: 'MANUAL_MENU',
+    actionType: 'PAUSE_BACKGROUND_MONITORS',
+    status: 'SUCCESS',
+    details: `Removed ${removed} timed trigger(s) (runSlaMonitor/runDailyCycleSync); handleSheetEdit kept active.`,
+  });
+  ss.toast(
+      `Paused ${removed} background SLA/daily trigger(s); onEdit completion remains active.`,
+      'Background Alerts Paused',
+      6,
+  );
 }
 
 /**

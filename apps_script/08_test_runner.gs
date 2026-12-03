@@ -330,6 +330,9 @@ function resetDemoBaseline() {
       }));
     }
 
+    const pausedCount = typeof removeManagedTriggersByName === 'function'
+      ? removeManagedTriggersByName(['runSlaMonitor', 'runDailyCycleSync'])
+      : 0;
     persistCyclesAndSyncViews(ss, baseline, state.tasksById);
     appendRunLog(ss, {
       timestamp: nowTs,
@@ -337,9 +340,13 @@ function resetDemoBaseline() {
       actionType: 'RESET_DEMO_BASELINE',
       cyclesCreated: baseline.length,
       status: 'SUCCESS',
-      details: 'Restored clean baseline demo cycles for recruiter evaluation.',
+      details: `Restored clean baseline demo cycles and paused ${pausedCount} timed SLA/daily trigger(s); onEdit kept active.`,
     });
-    ss.toast('Demo baseline restored cleanly.', 'Allo Ops', 5);
+    ss.toast(
+        `Demo baseline restored & ${pausedCount} timed alert trigger(s) paused (onEdit active).`,
+        'Allo Ops',
+        6,
+    );
   } finally {
     lock.releaseLock();
   }

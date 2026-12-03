@@ -6,8 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadPhase6Context() {
-  const ctx = vm.createContext({
+function loadPhase6Context(includeEntryPoints = false, extraGlobals = {}) {
+  const ctx = vm.createContext(Object.assign({
     console,
     Date,
     Math,
@@ -21,7 +21,7 @@ function loadPhase6Context() {
     Boolean,
     JSON,
     encodeURIComponent,
-  });
+  }, extraGlobals));
   const dir = path.join(__dirname, '..', 'apps_script');
   const files = [
     '00_config.gs',
@@ -33,6 +33,9 @@ function loadPhase6Context() {
     '07_leadership_escalation.gs',
     '08_test_runner.gs',
   ];
+  if (includeEntryPoints) {
+    files.splice(4, 0, '04_entry_points.gs');
+  }
   for (const file of files) {
     const fullPath = path.join(dir, file);
     const code = fs.readFileSync(fullPath, 'utf8');
@@ -154,4 +157,41 @@ test('Tests 1–8 runner reports FAIL when required task definitions are missing
   assert.ok(report.failed >= 2);
   assert.equal(report.results[0].status, 'FAIL');
   assert.equal(report.results[2].status, 'FAIL');
+});
+
+test('Selective trigger cleanup stops timed SLA/daily alerts while preserving onEdit handleSheetEdit', () => {
+  const deleted = [];
+  const fakeTriggers = [
+    { getHandlerFunction: () => 'handleSheetEdit' },
+    { getHandlerFunction: () => 'runDailyCycleSync' },
+    { getHandlerFunction: () => 'runSlaMonitor' },
+    { getHandlerFunction: () => 'unrelatedCustomTrigger' },
+  ];
+  const logged = [];
+  const toasts = [];
+  const ctx = loadPhase6Context(true, {
+    ScriptApp: {
+      getProjectTriggers: () => fakeTriggers,
+      deleteTrigger: (t) => deleted.push(t.getHandlerFunction()),
+    },
+    SpreadsheetApp: {
+      getActiveSpreadsheet: () => ({
+        getSheetByName: () => ({ appendRow: (r) => logged.push(r) }),
+        toast: (msg) => toasts.push(msg),
+      }),
+    },
+  });
+
+  const removed = ctx.removeManagedTriggersByName(['runSlaMonitor', 'runDailyCycleSync']);
+  assert.equal(removed, 2);
+  assert.deepEqual(deleted.sort(), ['runDailyCycleSync', 'runSlaMonitor']);
+  assert.equal(deleted.includes('handleSheetEdit'), false);
+  assert.equal(deleted.includes('unrelatedCustomTrigger'), false);
+
+  deleted.length = 0;
+  ctx.pauseBackgroundSlaMonitor();
+  assert.deepEqual(deleted.sort(), ['runDailyCycleSync', 'runSlaMonitor']);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0][3], 'PAUSE_BACKGROUND_MONITORS');
+  assert.equal(toasts.length, 1);
 });
